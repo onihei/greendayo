@@ -98,4 +98,13 @@ export const GAMES: Game[] = [
     url: "https://susipero.com/bikerun/",
     icon: "🚴",
   },
+  {
+    id: "ebic",
+    title: "百円で海老を釣る",
+    subtitle: "伊勢海老クレーンゲーム",
+    description:
+      "生きた伊勢海老が景品のクレーンゲーム専門店へ。千円札3枚を握りしめ、閉店までの1時間で吊り上げろ！食べるか、海に返すかはあなた次第。",
+    url: "https://susipero.com/ebic/",
+    icon: "🦞",
+  },
 ];
