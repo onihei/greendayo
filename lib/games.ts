@@ -107,4 +107,13 @@ export const GAMES: Game[] = [
     url: "https://susipero.com/ebic/",
     icon: "🦞",
   },
+  {
+    id: "hachinyanden",
+    title: "にゃんそう里見八猫伝",
+    subtitle: "和風ドット絵アクション",
+    description:
+      "指一本で駆け抜ける戦国妖怪アクション！攻撃はおまかせ、よけて拾って強くなる。八つの珠を宿す八匹の猫を仲間に、猫又の城へ攻めのぼれ。",
+    url: "https://susipero.com/hachinyanden/",
+    icon: "🐱",
+  },
 ];
