@@ -4,7 +4,8 @@ export type Game = {
   subtitle: string;
   description: string;
   url: string;
-  icon: string;
+  /** 絵が届くまで敷いておく、絵の平均の色 */
+  tone: string;
 };
 
 export const GAMES: Game[] = [
@@ -15,7 +16,7 @@ export const GAMES: Game[] = [
     description:
       "3Dの牌をジャラっと動かして、4人でガチ対戦！空いてる卓に飛び込んで打とう。",
     url: "https://susipero.com/nasbi/",
-    icon: "🀄",
+    tone: "#3c3031",
   },
   {
     id: "kaeru",
@@ -24,7 +25,7 @@ export const GAMES: Game[] = [
     description:
       "ペアを取り合うスピードバトル！CPUより先にタッチして、8人のライバルをケロッとぶっちぎれ。",
     url: "https://susipero.com/kaeru/",
-    icon: "🐸",
+    tone: "#514835",
   },
   {
     id: "sumomo",
@@ -33,7 +34,7 @@ export const GAMES: Game[] = [
     description:
       "自動生成パズルをサクッと一問。マスを埋めて、答え合わせまでひと息で。",
     url: "https://susipero.com/sumomo/",
-    icon: "🟪",
+    tone: "#a09387",
   },
   {
     id: "kirin",
@@ -42,7 +43,7 @@ export const GAMES: Game[] = [
     description:
       "3Dの駒を動かしてCPUと本将棋。手強さを選んで、待ったもありで気軽に一局。",
     url: "https://susipero.com/kirin/",
-    icon: "♛",
+    tone: "#a39576",
   },
   {
     id: "tuberun",
@@ -51,7 +52,7 @@ export const GAMES: Game[] = [
     description:
       "光るチューブをくるくる回って障害物を回避！コンボとニアミスでスコアを稼ぐ爽快ランナー。",
     url: "https://susipero.com/tuberun/",
-    icon: "🚀",
+    tone: "#4a4d6d",
   },
   {
     id: "tower2",
@@ -60,7 +61,7 @@ export const GAMES: Game[] = [
     description:
       "夜の山里に湧く百鬼の群れを、侍や陰陽師を並べて迎え撃て！社の結界を守り抜く物量タワーディフェンス。",
     url: "https://susipero.com/tower2/",
-    icon: "🏯",
+    tone: "#1e2926",
   },
   {
     id: "nigi",
@@ -69,7 +70,7 @@ export const GAMES: Game[] = [
     description:
       "隣り合う寿司ネタをドラッグで入れ替えて、縦横3つそろえて消す！大連鎖でスコアを稼ぎ、時間切れ前にノルマをそろえろ。",
     url: "https://susipero.com/nigi/",
-    icon: "🍣",
+    tone: "#b97c61",
   },
   {
     id: "tsumi",
@@ -78,7 +79,7 @@ export const GAMES: Game[] = [
     description:
       "コマを左右に動かして回して落とす物理パズル！高く積むほど高得点。遊んでる裏で相手とマッチング、見つかれば乱入タワーバトルへ。",
     url: "https://susipero.com/tsumi/",
-    icon: "🗼",
+    tone: "#1e2c3a",
   },
   {
     id: "battlechat2",
@@ -87,7 +88,7 @@ export const GAMES: Game[] = [
     description:
       "夜の駅のパタパタ発車標で、かくれた5文字のことばを当てよう！1日1問の「きょうの駅」、3分勝負の「しゅうでん」、2人で盤を取りあう「たいせん」。",
     url: "https://susipero.com/battlechat2/",
-    icon: "💬",
+    tone: "#534f46",
   },
   {
     id: "bikerun",
@@ -96,7 +97,7 @@ export const GAMES: Game[] = [
     description:
       "タップでジャンプするだけのハイパーカジュアル3Dランナー！光る帯の上で踏み切ってPERFECT、ダブルジャンプとバックフリップでスコアを稼げ。",
     url: "https://susipero.com/bikerun/",
-    icon: "🚴",
+    tone: "#81a68e",
   },
   {
     id: "ebic",
@@ -105,7 +106,7 @@ export const GAMES: Game[] = [
     description:
       "生きた伊勢海老が景品のクレーンゲーム専門店へ。千円札3枚を握りしめ、閉店までの1時間で吊り上げろ！食べるか、海に返すかはあなた次第。",
     url: "https://susipero.com/ebic/",
-    icon: "🦞",
+    tone: "#483d3c",
   },
   {
     id: "hachinyanden",
@@ -114,6 +115,6 @@ export const GAMES: Game[] = [
     description:
       "指一本で駆け抜ける戦国妖怪アクション！攻撃はおまかせ、よけて拾って強くなる。八つの珠を宿す八匹の猫を仲間に、猫又の城へ攻めのぼれ。",
     url: "https://susipero.com/hachinyanden/",
-    icon: "🐱",
+    tone: "#543766",
   },
 ];

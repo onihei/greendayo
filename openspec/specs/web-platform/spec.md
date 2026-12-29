@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change migrate-to-nextjs. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Next.js による単一プロセス配信
 
 すしぺろの Web フロントエンドは Next.js 16 (App Router, TypeScript) で実装され、`pm2` で起動された 1 つの Node プロセスが UI と API Routes の両方を提供 SHALL する。Flutter Web ビルドおよび旧 `greendayo-server` プロセスは MUST 廃止される。
@@ -24,13 +26,15 @@ TBD - created by archiving change migrate-to-nextjs. Update Purpose after archiv
 #### Scenario: 画面と URL の対応
 - **WHEN** ユーザーが以下のパスにアクセスする
 - **THEN** それぞれ対応する画面が表示される
-  - `/` → 掲示板 (BBS)
-  - `/messenger` → 会話一覧
-  - `/messenger/{sessionId}` → トーク画面
-  - `/profile/{userId}` → 公開プロフィール
-  - `/profile/me/edit` → 自分のプロフィール編集
+  - `/` → 黒板
+  - `/messenger` → 手紙の一覧
+  - `/messenger/{sessionId}` → 交換ノート
+  - `/messenger/to/{userId}` → その人への、はじめの 1 通
+  - `/profile/{userId}` → プロフィール帳 (自分のものなら直せる)
+  - `/profile/me` → 未ログインの人のプロフィール帳
+  - `/profile/me/edit` → アンケート
   - `/games` → ゲーム一覧 (外部ゲームへのリンク集)
-  - `/lab` → ラボ一覧 (ゲーム以外の外部コンテンツへのリンク集)
+  - `/lab` → ラボ一覧、`/lab/shuji` → 習字の時間
 
 #### Scenario: ログインダイアログ
 - **WHEN** 未ログイン状態でログインを促す UI を操作する
@@ -39,30 +43,23 @@ TBD - created by archiving change migrate-to-nextjs. Update Purpose after archiv
 
 ### Requirement: 未ログイン時の閲覧可能範囲
 
-掲示板 `/`、公開プロフィール `/profile/{userId}`、ゲーム一覧 `/games`、ラボ一覧 `/lab` は未ログインでも閲覧 SHALL できる。書き込み・編集等の操作は SHALL ログインを要する。
+黒板 `/`、プロフィール `/profile/{userId}` `/profile/me`、ゲーム `/games`、ラボ `/lab` は未ログインでも閲覧 SHALL できる。みんなに見える書き込みは SHALL ログインを要する。
 
 #### Scenario: 未ログインで掲示板を開く
 - **WHEN** 未ログインのユーザーが `/` にアクセスする
-- **THEN** Firestore の既存記事一覧がそのまま表示される
-- **AND** 投稿フォームの起動 UI は非表示または無効化される
-- **AND** ヘッダーにログイン導線が表示される
+- **THEN** みんなの書きこみが表示され、手もとでの試し書きができる
+- **AND** 書く・消す・広げるは、自分の画面だけに効き、そのことが示される
+- **AND** みんなの板に送ろうとしたときに、ログインの案内が出る
+
+#### Scenario: 未ログインで紹介文を作る
+- **WHEN** 未ログインのユーザーが `/profile/me` でアンケートに答える
+- **THEN** 紹介文ができるところまで進める
+- **AND** ログインすると、答えと紹介文がその人のプロフィールに残る
 
 #### Scenario: 未ログインでメッセンジャーを開く
 - **WHEN** 未ログインのユーザーが `/messenger` にアクセスする
 - **THEN** ログインを促す案内とログインボタンが表示される
 - **AND** リダイレクトは行われない
-
-### Requirement: Firestore スキーマ互換
-
-新フロントエンドは既存の Firestore コレクション・ドキュメント構造・フィールド名を一切変更せずに読み書き SHALL する。スキーマ変更は MUST 行わない。
-
-#### Scenario: 既存データの読み出し
-- **WHEN** 新フロントエンドが既存の `articles`, `sessions`, `talks`, `profiles` コレクションを購読する
-- **THEN** 旧 Flutter 版で書き込まれたドキュメントがエラーなく型変換されて表示される
-
-#### Scenario: 新規書き込みのスキーマ
-- **WHEN** 新フロントエンドからドキュメントを作成する
-- **THEN** 旧 Flutter 版の `*_repository.dart` が書き込んでいたフィールド構成と同一の形で保存される
 
 ### Requirement: クライアント状態管理
 
@@ -88,3 +85,10 @@ TBD - created by archiving change migrate-to-nextjs. Update Purpose after archiv
 - **WHEN** リポジトリ内に上記廃止対象のディレクトリ・ファイルが残っている
 - **THEN** それは Phase 5 のクリーンアップで削除されている
 
+### Requirement: Firestore のルール
+
+`firestore.rules` は、会員 (GitHub か X でログインした人) 以外の書きこみと、ほかの人の書いた中身の書きかえを MUST 許さない。手紙はやりとりする 2 人だけが読み書き SHALL できる。
+
+#### Scenario: ルールの検査
+- **WHEN** `node scripts/check-rules.mjs` を Firestore エミュレータに向けて実行する
+- **THEN** 許す操作と断る操作のすべてが、思ったとおりになる

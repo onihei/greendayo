@@ -1,45 +1,22 @@
 "use client";
 
-export async function resizeImageToJpegBlob(
-  file: File,
-  maxWidth = 500,
-  quality = 0.8,
-): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const ratio = Math.min(1, maxWidth / bitmap.width);
-  const w = Math.round(bitmap.width * ratio);
-  const h = Math.round(bitmap.height * ratio);
-  const canvas =
-    typeof OffscreenCanvas !== "undefined"
-      ? new OffscreenCanvas(w, h)
-      : Object.assign(document.createElement("canvas"), { width: w, height: h });
-  const ctx = (canvas as HTMLCanvasElement).getContext("2d")!;
-  ctx.drawImage(bitmap, 0, 0, w, h);
-  if (canvas instanceof OffscreenCanvas) {
-    return await canvas.convertToBlob({ type: "image/jpeg", quality });
-  }
-  return await new Promise<Blob>((resolve, reject) =>
-    (canvas as HTMLCanvasElement).toBlob(
-      (b) => (b ? resolve(b) : reject(new Error("toBlob failed"))),
-      "image/jpeg",
-      quality,
-    ),
-  );
+/** 写真を、長い辺が max に収まる大きさの canvas にする。向きの情報 (EXIF) も反映する */
+export async function shrinkImage(file: Blob, max: number): Promise<HTMLCanvasElement> {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bmp.width * k));
+  c.height = Math.max(1, Math.round(bmp.height * k));
+  const g = c.getContext("2d")!;
+  g.imageSmoothingQuality = "high";
+  // 透けた所は、写真の紙の白にする
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  return c;
 }
 
-export function ulid(): string {
-  // 26-char Crockford ULID (timestamp ms + random) — minimal impl
-  const ENC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-  const t = Date.now();
-  const tParts: string[] = [];
-  let n = t;
-  for (let i = 0; i < 10; i++) {
-    tParts.unshift(ENC[n % 32]);
-    n = Math.floor(n / 32);
-  }
-  const rParts: string[] = [];
-  const rand = new Uint8Array(16);
-  crypto.getRandomValues(rand);
-  for (let i = 0; i < 16; i++) rParts.push(ENC[rand[i] % 32]);
-  return tParts.join("") + rParts.join("");
+export function toJpeg(c: HTMLCanvasElement, quality = 0.84): Promise<Blob> {
+  return new Promise((ok, ng) => c.toBlob((b) => (b ? ok(b) : ng(new Error("jpeg"))), "image/jpeg", quality));
 }

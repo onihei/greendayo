@@ -1,59 +1,49 @@
 import {
-  Timestamp,
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  onSnapshot,
-  orderBy,
-  query,
-  updateDoc,
-  where,
-  type Unsubscribe,
+  collection, doc, getDocs, limit, onSnapshot, query, serverTimestamp, updateDoc, where, writeBatch, type Unsubscribe,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { fromSessionDoc, toSessionDoc, type Session } from "@/types/session";
+import { track } from "@/lib/pending";
+import { fromSessionDoc, type Session } from "@/types/session";
 
-const sessionsCol = () => collection(db, "sessions");
+export const sessionsCol = () => collection(db, "sessions");
+export const sessionRef = (id: string) => doc(sessionsCol(), id);
 
-export async function getSession(sessionId: string): Promise<Session | null> {
-  const snap = await getDoc(doc(sessionsCol(), sessionId));
-  if (!snap.exists()) return null;
-  return fromSessionDoc(snap);
+/** ひとつのノート。消えていたり、自分のものでなければ null。電波が無くて分からないあいだは、何も言わない */
+export function observeSession(id: string, onChange: (s: Session | null) => void): Unsubscribe {
+  return onSnapshot(sessionRef(id), { includeMetadataChanges: true }, (snap) => {
+    if (snap.exists()) onChange(fromSessionDoc(snap));
+    else if (!snap.metadata.fromCache) onChange(null);
+  }, () => onChange(null));
 }
 
-export function observeSessions(
-  userId: string,
-  onChange: (sessions: Session[]) => void,
-  onError?: (e: unknown) => void,
-): Unsubscribe {
-  const q = query(
-    sessionsCol(),
-    orderBy("updatedAt", "desc"),
-    where("members", "array-contains", userId),
-  );
+/** 自分のノートを、新しい順に */
+export function observeSessions(userId: string, onChange: (sessions: Session[]) => void, onError?: (e: unknown) => void): Unsubscribe {
   return onSnapshot(
-    q,
-    (snap) => onChange(snap.docs.map(fromSessionDoc)),
+    query(sessionsCol(), where("members", "array-contains", userId)),
+    { includeMetadataChanges: true },
+    (snap) => {
+      if (snap.empty && snap.metadata.fromCache) return;
+      onChange(snap.docs.map(fromSessionDoc).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()));
+    },
     (err) => onError?.(err),
   );
 }
 
-export async function createSession(members: string[]): Promise<string> {
-  const ref = await addDoc(
-    sessionsCol(),
-    toSessionDoc({ members, updatedAt: new Date() }),
-  );
-  return ref.id;
+/** 開いたことを残す */
+export async function seeSession(id: string, userId: string): Promise<void> {
+  await updateDoc(sessionRef(id), { [`seen.${userId}`]: serverTimestamp() });
 }
 
-export async function touchSession(sessionId: string): Promise<void> {
-  await updateDoc(doc(sessionsCol(), sessionId), {
-    updatedAt: Timestamp.fromDate(new Date()),
-  });
-}
-
-export async function deleteSession(sessionId: string): Promise<void> {
-  await deleteDoc(doc(sessionsCol(), sessionId));
+/** ノートを、中の手紙ごと捨てる */
+export async function deleteSession(id: string): Promise<void> {
+  for (;;) {
+    const snap = await getDocs(query(collection(sessionRef(id), "talks"), limit(400)));
+    if (snap.empty) break;
+    const b = writeBatch(db);
+    for (const d of snap.docs) b.delete(d.ref);
+    await track(b.commit());
+  }
+  const b = writeBatch(db);
+  b.delete(sessionRef(id));
+  await track(b.commit());
 }

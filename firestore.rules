@@ -1,0 +1,154 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() { return request.auth.uid; }
+    // 会員は、GitHub か X でログインした人だけ (lib/server/member.ts も同じ)
+    function member() { return request.auth != null && request.auth.token.firebase.sign_in_provider in ['github.com', 'twitter.com']; }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function num(v, lo, hi) { return v is number && v >= lo && v <= hi; }
+    function whole(v, hi) { return v is int && v >= 0 && v <= hi; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // 黒板の書きこみ。だれでも読めて、会員なら書けて、会員ならだれのものでも消せる。
+    // ほかの人が変えられるのは「どこが消されたか」だけ。中身を書き直したり動かしたりできるのは、書いた本人だけ。
+    match /articles/{id} {
+      function placed(d) {
+        return num(d.left, -20000, 20000) && num(d.top, -20000, 20000) && num(d.width, 1, 9600) && d.get('goneAt', null) == null;
+      }
+      function common(d) {
+        return d.createdBy == me() && d.createdAt == request.time
+          && str(d.signature, 60) && whole(d.hand, 4294967295) && placed(d);
+      }
+      function chalk(d) {
+        return d.wipes is list && d.wipes.size() == 0;
+      }
+      function body(d) {
+        return (d.kind == 'text' && chalk(d) && str(d.content, 1600) && d.content.size() > 0
+              && str(d.color, 12) && num(d.size, 14, 120)
+              && d.keys().hasOnly(['kind','content','color','size','left','top','width','wipes','createdBy','createdAt','signature','hand','goneAt']))
+          || (d.kind == 'draw' && chalk(d) && str(d.strokes, 80000) && num(d.height, 1, 4800)
+              && d.keys().hasOnly(['kind','strokes','left','top','width','height','wipes','createdBy','createdAt','signature','hand','goneAt']))
+          || (d.kind == 'photo' && d.src.matches('^/storage/bbs/photo/[A-Za-z0-9._-]+$')
+              && num(d.ratio, 0.4, 2) && num(d.angle, -0.6, 0.6) && str(d.magnet, 12) && d.width <= 400
+              && d.keys().hasOnly(['kind','src','ratio','angle','magnet','left','top','width','createdBy','createdAt','signature','hand','goneAt']));
+      }
+      // 消した跡は、数だけでなく、合わせた長さにも限りがある
+      function rubbed(w) {
+        return w is list && w.size() <= 400 && w.join('').size() <= 300000;
+      }
+      function rub(d) {
+        return changed().hasOnly(['wipes', 'goneAt'])
+          && (!('wipes' in changed()) || rubbed(d.wipes))
+          && (!('goneAt' in changed()) || d.goneAt == null || d.goneAt == request.time);
+      }
+      // 自分のものは動かせる。字は書き直せて、そのとき消された跡は無くなる。消えたあとに直すことはできない
+      function mend(o, d) {
+        return o.createdBy == me() && placed(o) && placed(d)
+          && (changed().hasOnly(['left', 'top'])
+            || (o.kind == 'text' && changed().hasOnly(['content', 'color', 'size', 'left', 'top', 'width', 'wipes']) && body(d)));
+      }
+      allow read: if true;
+      allow create: if member() && id.matches('^[A-Za-z0-9]{20}$') && common(request.resource.data) && body(request.resource.data);
+      allow update: if member() && (rub(request.resource.data) || mend(resource.data, request.resource.data));
+      // 捨てられるのは、消した印が付いて 5 秒たってから。それまでは、だれの手もとでも「もどす」が間に合う
+      allow delete: if member() && resource.data.goneAt is timestamp && request.time > resource.data.goneAt + duration.value(5, 's');
+    }
+
+    // 黒板そのもの。会員なら広げられる。小さくすることはできない。
+    match /boards/main {
+      function first() {
+        return {'left': -240, 'top': -60, 'right': 2160, 'bottom': 1140, 'base': [-240, -60, 2160, 1140], 'adds': [], 'smears': []};
+      }
+      function sealed(d) {
+        return d.updatedBy == me() && d.updatedAt == request.time;
+      }
+      function moved(b, a) {
+        return a.side == 'left' ? [a.to, b[1], b[2], b[3]]
+          : a.side == 'top' ? [b[0], a.to, b[2], b[3]]
+          : a.side == 'right' ? [b[0], b[1], a.to, b[3]] : [b[0], b[1], b[2], a.to];
+      }
+      // 記録は、うしろに 1 つ足すだけ。24 を超えたら、いちばん古い 1 つを、はじめの板に合わせる
+      function logged(o, d) {
+        let n = o.adds.size();
+        return n == 0 ? d.adds.size() == 1 && d.base == o.base
+          : n < 24 ? d.adds.size() == n + 1 && d.adds[0:n] == o.adds && d.base == o.base
+          : d.adds.size() == 24 && d.adds[0:23] == o.adds[1:24] && d.base == moved(o.base, o.adds[0]);
+      }
+      // 1 回に動かせるのは 1 つの辺だけ。外へ、2.7m まで
+      function grown(o, d) {
+        let a = d.adds[d.adds.size() - 1];
+        let by = a.side in ['left', 'top'] ? o[a.side] - a.to : a.to - o[a.side];
+        return a.keys().hasOnly(['side', 'to', 'by']) && a.by == me() && a.side in ['left', 'top', 'right', 'bottom'] && a.to is number
+          && d[a.side] == a.to && by > 0 && by <= 1800
+          && d.diff(o).affectedKeys().hasOnly([a.side, 'base', 'adds', 'updatedAt', 'updatedBy'])
+          && d.right - d.left <= 9600 && d.bottom - d.top <= 4800
+          && logged(o, d);
+      }
+      // 消した跡のくもりを 1 つ足す。p は黒板消しの通った道 (types/board.ts の SMEAR_PATH と同じ長さまで)
+      function smeared(o, d) {
+        let s = d.smears[d.smears.size() - 1];
+        return d.diff(o).affectedKeys().hasOnly(['smears', 'updatedAt', 'updatedBy'])
+          && d.smears.size() <= 24 && d.smears.size() >= o.smears.size() && d.smears.size() <= o.smears.size() + 1
+          && s.keys().hasOnly(['x', 'y', 'w', 'h', 's', 't', 'c', 'p'])
+          && num(s.x, -9700, 9700) && num(s.y, -4900, 4900) && num(s.w, 1, 3000) && num(s.h, 1, 3000) && num(s.s, 0, 1)
+          && whole(s.t, request.time.toMillis() + 300000) && whole(s.c, 4) && str(s.p, 1600);
+      }
+      allow read: if true;
+      // 広げた記録が変わっていなければ、くもりを足す書きこみとして見る
+      function one(o, d) {
+        return d.adds == o.adds ? smeared(o, d) : grown(o, d);
+      }
+      allow create: if member() && sealed(request.resource.data) && one(first(), request.resource.data);
+      allow update: if member() && sealed(request.resource.data) && one(resource.data, request.resource.data);
+    }
+
+    // プロフィール。だれでも読めて、書けるのは本人だけ。
+    match /profiles/{uid} {
+      function answer(d, k, max) { return !(k in d) || d[k] == null || str(d[k], max); }
+      function sheet(d) {
+        return str(d.nickname, 60) && d.nickname.size() > 0
+          && answer(d, 'photoUrl', 600) && answer(d, 'text', 3000) && answer(d, 'short', 120)
+          && answer(d, 'age', 60) && answer(d, 'born', 60) && answer(d, 'job', 60)
+          && answer(d, 'interesting', 60) && answer(d, 'book', 60) && answer(d, 'movie', 60)
+          && answer(d, 'goal', 60) && answer(d, 'treasure', 60)
+          && (!('hand' in d) || d.hand == null || whole(d.hand, 4294967295))
+          && d.keys().hasOnly(['nickname','photoUrl','text','short','age','born','job','interesting','book','movie','goal','treasure','hand']);
+      }
+      allow read: if true;
+      allow create, update: if member() && me() == uid && sheet(request.resource.data);
+      allow delete: if member() && me() == uid;
+    }
+
+    // 手紙。やりとりしている 2 人だけが読み書きできる。
+    match /sessions/{id} {
+      function mine(d) { return member() && me() in d.members; }
+      function pair(m) { return m.size() == 2 && str(m[0], 128) && str(m[1], 128) && m[0] != m[1]; }
+      // 「最後の一通」には、自分の名でだけ書ける
+      function last(d) { return d.last.keys().hasOnly(['text','sender']) && str(d.last.text, 200) && d.last.sender == me(); }
+      // 「読んだ」の印は、自分のぶんを、いまの時刻でだけ付けられる
+      function seen(o, d) { return d.seen.diff(o).affectedKeys().hasOnly([me()]) && d.seen[me()] == request.time; }
+      allow read: if mine(resource.data);
+      allow create: if mine(request.resource.data) && pair(request.resource.data.members)
+        && request.resource.data.keys().hasOnly(['members','updatedAt','last','seen'])
+        && request.resource.data.updatedAt == request.time && last(request.resource.data)
+        && (!('seen' in request.resource.data) || seen({}, request.resource.data));
+      allow update: if mine(resource.data) && changed().hasOnly(['updatedAt','last','seen'])
+        && (!('updatedAt' in changed()) || request.resource.data.updatedAt == request.time)
+        && (!('last' in changed()) || last(request.resource.data))
+        && (!('seen' in changed()) || seen(resource.data.get('seen', {}), request.resource.data));
+      allow delete: if mine(resource.data);
+
+      match /talks/{talk} {
+        function members() { return get(/databases/$(database)/documents/sessions/$(id)).data.members; }
+        // はじめての手紙は、ノートと同時に書くので、書いたあとの状態で見る
+        function after() { return getAfter(/databases/$(database)/documents/sessions/$(id)).data.members; }
+        allow read: if member() && me() in members();
+        allow create: if member() && me() in after() && request.resource.data.sender == me()
+          && str(request.resource.data.content, 2000) && request.resource.data.content.size() > 0
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.keys().hasOnly(['content','sender','createdAt']);
+        allow delete: if member() && me() in members();
+      }
+    }
+  }
+}

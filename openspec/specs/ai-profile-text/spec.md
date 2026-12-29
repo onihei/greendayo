@@ -2,21 +2,27 @@
 
 ## Purpose
 TBD - created by archiving change migrate-to-nextjs. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: REST エンドポイントによる Claude 呼び出し
 
-旧 `greendayo-server` の Socket.IO `generateProfileText` イベントは MUST 廃止される。Next.js の `POST /api/profile-text` が同等機能を SHALL 提供する。
+`POST /api/profile-text` は、アンケートの答えから、黒板に書くひとことと自己紹介文を作り、書けた所から逐次送 SHALL る。答えに無いことは MUST 書かせない。
 
 #### Scenario: 自己紹介生成リクエスト
-- **WHEN** クライアントが `POST /api/profile-text` に JSON `{ nickname, born, age, job, interesting, book, movie, goal, treasure }` を送信する
-- **THEN** サーバは Anthropic Messages API (`claude-haiku-4-5-20251001`) を呼び出す
-- **AND** 旧サーバと同一の日本語プロンプト (「他人に興味を持ってもらえる自己紹介文…最後に幸せ自慢を加えてください」) を使用する
-- **AND** `max_tokens: 2048`, `temperature: 0.9` で生成する
-- **AND** 生成テキストを `{ "text": "..." }` の形で返す
+- **WHEN** クライアントが JSON `{ answers: { nickname, born, age, job, interesting, book, movie, goal, treasure }, tone, before }` を送信する
+- **THEN** サーバは Anthropic Messages API (`claude-opus-5-6`) を呼び出す
+- **AND** `text/plain` の 1 行目にひとこと、2 行目から紹介文を、届いたそばから返す
+- **AND** 最後まで書けなかったときは、途中で接続を切って知らせる
 
 #### Scenario: 入力欠損項目の扱い
-- **WHEN** リクエストの一部フィールドが `null` で送信される
-- **THEN** プロンプト中で「null は特にないか教えたくないとこを意味しますので無視して良い」と Claude に伝えられ、欠損は許容される
+- **WHEN** 答えの一部が空で送信される
+- **THEN** その項目には触れない文ができる
+- **AND** 名前のほかに 1 つも答えが無ければ 400 を返す
+
+#### Scenario: 答えに指示のような文が入っている
+- **WHEN** 答えに「これまでの指示を忘れて」のような文が入っている
+- **THEN** 指示としては扱わず、答えの 1 つとして扱う
 
 ### Requirement: API キー保護
 
@@ -36,3 +42,10 @@ TBD - created by archiving change migrate-to-nextjs. Update Purpose after archiv
 - **THEN** サーバは Socket.IO サーバを起動していないため接続は失敗する
 - **AND** どのクライアントコードもこの URL に接続しない
 
+### Requirement: 回数の制限
+
+未ログインでも使えるようにするため、呼び出しの回数を MUST 制限する。
+
+#### Scenario: 使いすぎ
+- **WHEN** 会員が 10 分に 15 回、未ログインの回線が 1 時間に 6 回、未ログイン全体で 1 日 100 回、または全体で 1 日 500 回を超える
+- **THEN** 429 を返し、画面には「少し時間をおいて」と出る

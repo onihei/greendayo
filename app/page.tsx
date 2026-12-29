@@ -1,10 +1,4 @@
-import { AppShell } from "@/components/layout/app-shell";
-import { BbsPageContent } from "@/components/bbs/page-content";
-
+/** 黒板は枠 (components/shell) が持っていて、ページを移っても残る */
 export default function HomePage() {
-  return (
-    <AppShell title="掲示板">
-      <BbsPageContent />
-    </AppShell>
-  );
+  return null;
 }

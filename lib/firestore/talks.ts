@@ -1,32 +1,18 @@
-import {
-  addDoc,
-  collection,
-  doc,
-  onSnapshot,
-  orderBy,
-  query,
-  type Unsubscribe,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { fromTalkDoc, toTalkDoc, type Talk, type TalkInput } from "@/types/talk";
+import { collection, limitToLast, onSnapshot, orderBy, query, type Unsubscribe } from "firebase/firestore";
+import { fromTalkDoc, type Talk } from "@/types/talk";
+import { sessionRef } from "./sessions";
 
-const talksCol = (sessionId: string) =>
-  collection(doc(db, "sessions", sessionId), "talks");
+export const talksCol = (sessionId: string) => collection(sessionRef(sessionId), "talks");
 
-export function observeTalks(
-  sessionId: string,
-  onChange: (talks: Talk[]) => void,
-  onError?: (e: unknown) => void,
-): Unsubscribe {
-  const q = query(talksCol(sessionId), orderBy("createdAt"));
+/** ノートの手紙を、古い順に。新しいほうから count 通 */
+export function observeTalks(sessionId: string, count: number, onChange: (talks: Talk[]) => void, onError?: (e: unknown) => void): Unsubscribe {
   return onSnapshot(
-    q,
-    (snap) => onChange(snap.docs.map(fromTalkDoc)),
+    query(talksCol(sessionId), orderBy("createdAt"), limitToLast(count)),
+    { includeMetadataChanges: true },
+    (snap) => {
+      if (snap.empty && snap.metadata.fromCache) return;
+      onChange(snap.docs.map(fromTalkDoc));
+    },
     (err) => onError?.(err),
   );
-}
-
-export async function createTalk(sessionId: string, input: TalkInput): Promise<string> {
-  const ref = await addDoc(talksCol(sessionId), toTalkDoc(input));
-  return ref.id;
 }

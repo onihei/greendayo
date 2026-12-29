@@ -4,10 +4,20 @@ export type LabItem = {
   subtitle: string;
   description: string;
   url: string;
-  icon: string;
+  /** 絵が届くまで敷いておく、絵の平均の色 */
+  tone: string;
 };
 
 export const LAB_ITEMS: LabItem[] = [
+  {
+    id: "shuji",
+    title: "習字の時間",
+    subtitle: "12人が半紙に書く、あなたのことば",
+    description:
+      "好きなことばを入れると、12とおりの字で書いてくれる。気に入った字は、黒板で自分の字として使える。",
+    url: "/lab/shuji",
+    tone: "#cbbfae",
+  },
   {
     id: "yomipoyo",
     title: "よみぽよ",
@@ -15,6 +25,6 @@ export const LAB_ITEMS: LabItem[] = [
     description:
       "パブリックドメインの名作を独自翻訳で。縦書きのページをめくって、ブラウザでそのまま読める。",
     url: "https://susipero.com/yomipoyo/",
-    icon: "📖",
+    tone: "#b9b5b2",
   },
 ];

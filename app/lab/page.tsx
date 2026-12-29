@@ -1,61 +1,39 @@
-import { AppShell } from "@/components/layout/app-shell";
+import Link from "next/link";
+import { Pin } from "@/components/games/posters";
+import { CorkBoard } from "@/components/shell/cork-board";
+import { Phrase } from "@/components/shell/phrase";
 import { LAB_ITEMS } from "@/lib/lab";
+
+export const metadata = { title: "ラボ", description: "ゲームではない、つくりかけの実験室。" };
+
+const TILT = ["-0.7deg", "0.9deg"], PINS = ["#2b6fa8", "#c8372d"];
 
 export default function LabPage() {
   return (
-    <AppShell title="ラボ">
-      <div className="mx-auto max-w-3xl p-4">
-        <header className="flex items-baseline justify-between border-b border-surface-variant pb-3">
-          <p className="font-mono text-[11px] font-bold tracking-[0.35em] text-muted">
-            LAB
-          </p>
-          <p className="font-mono text-[11px] tracking-widest text-muted">
-            {String(LAB_ITEMS.length).padStart(2, "0")}{" "}
-            {LAB_ITEMS.length === 1 ? "TITLE" : "TITLES"}
-          </p>
-        </header>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {LAB_ITEMS.map((it, i) => (
-            <li key={it.id}>
-              <a
-                href={it.url}
-                target={it.id}
-                rel="noopener"
-                className="group relative flex h-full flex-col rounded-xl border border-surface-variant bg-surface p-4 transition-colors hover:border-primary/70 hover:bg-surface-variant/50"
-              >
-                <span
-                  aria-hidden
-                  className="absolute right-4 top-3 font-mono text-xs text-muted/60"
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="flex items-center gap-3">
-                  <div
-                    aria-hidden
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-variant text-2xl transition-transform group-hover:scale-110"
-                  >
-                    {it.icon}
-                  </div>
-                  <div className="min-w-0">
-                    <h2 className="truncate text-base font-bold">{it.title}</h2>
-                    <p className="truncate text-xs text-primary">
-                      {it.subtitle}
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-foreground/80">
-                  {it.description}
-                </p>
-                <div className="mt-3 self-end text-sm font-bold text-primary">
-                  <span className="inline-block transition-transform group-hover:translate-x-1">
-                    ひらく ▶
-                  </span>
-                </div>
-              </a>
+    <CorkBoard title="ラボ">
+      <ul className="posters posters-lab">
+        {LAB_ITEMS.map((it, i) => {
+          const inside = it.url.startsWith("/");
+          const body = (
+            <>
+              <Pin color={PINS[i % PINS.length]} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/games/${it.id}.webp`} width={800} height={420} alt="" loading="lazy" style={{ background: it.tone }} />
+              <span className="poster-text">
+                <strong><Phrase text={it.title} /></strong>
+                <em><Phrase text={it.subtitle} /></em>
+                <span><Phrase text={it.description} /></span>
+              </span>
+            </>
+          );
+          const look = { className: "poster", style: { "--tilt": TILT[i % 2], "--swing": i % 2 ? "-1deg" : "1deg" } as React.CSSProperties };
+          return (
+            <li key={it.id} className="poster-top">
+              {inside ? <Link href={it.url} {...look}>{body}</Link> : <a href={it.url} target={it.id} rel="noopener" {...look}>{body}</a>}
             </li>
-          ))}
-        </ul>
-      </div>
-    </AppShell>
+          );
+        })}
+      </ul>
+    </CorkBoard>
   );
 }

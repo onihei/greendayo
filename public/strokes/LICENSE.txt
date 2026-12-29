@@ -1,0 +1,15 @@
+The stroke data in this folder (*.bin, index.json) is derived from KanjiVG.
+
+KanjiVG: Copyright (C) 2009-2013 Ulrich Apel. http://kanjivg.tagaini.net
+Licensed under the Creative Commons Attribution-Share Alike 3.0 Licence.
+http://creativecommons.org/licenses/by-sa/3.0/
+
+Changes: coordinates quantised to 0.5 units on the 109 x 109 grid, strokes classified as
+stop / sweep / hook, and repacked into small binary files (see scripts/build-strokes.py in the
+site's repository). Based on the KanjiVG release generated on 2026-07-14.
+
+This derived data is distributed under the same licence (CC BY-SA 3.0).
+
+The loading order of the characters follows the frequency field of KANJIDIC2, which is the
+property of the Electronic Dictionary Research and Development Group and is used in conformance
+with the Group's licence (https://www.edrdg.org/edrdg/licence.html). No KANJIDIC2 content is included.

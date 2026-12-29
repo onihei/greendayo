@@ -67,7 +67,7 @@ VPS 上で確認:
 ssh susipero
 pm2 status susipero
 curl -I http://127.0.0.1:3100/      # → 200
-curl http://127.0.0.1:3100/api/upload -X POST  # → 400 (file required) なら API 動作中
+curl http://127.0.0.1:3100/api/upload -X POST  # → 401 (login required) なら API 動作中
 ```
 
 ## 4. nginx 切替
@@ -100,6 +100,15 @@ sudo systemctl reload nginx           # ★ ここで本番が Next.js 版にな
 - [ ] ボトムナビ・ドロワー動作
 
 ## 6. 異常時のロールバック
+
+### 黒板に作り変える前 (2026-12-29) の Next.js 版へ
+
+アプリと Firestore のルールを、**両方いっしょに**戻す。アプリだけ戻すと、前の形の書きこみと削除を、いまのルールが断る。
+
+1. VPS の控え `/home/onihei/susipero-backup-20261229` を `/home/onihei/susipero` に戻し、`pm2 restart susipero`
+2. Firebase コンソールの Firestore → ルールの履歴から、2026-12-29 の作り変えの前の版を選んで公開する (だれでも読み書きできる内容なので、戻しているのは短いあいだだけにする)
+
+### 旧 Flutter 版へ (2026-05 の切替のときの手順)
 
 問題発生時は **15秒で旧 Flutter 版に戻す** ことができる:
 
