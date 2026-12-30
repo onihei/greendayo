@@ -59,7 +59,7 @@ function Poster({ g, top, done, onPlay }: { g: Game; top: boolean; done: boolean
       <Pin color={pin} x={48 + r() * 4} />
       {top && <b className="poster-today">きょうの1本</b>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/games/${g.id}.webp`} width={800} height={420} alt="" loading="lazy" style={{ background: g.tone }} />
+      <img src={`/games/${g.image ?? g.id}.webp`} width={800} height={420} alt="" loading="lazy" style={{ background: g.tone }} />
       <span className="poster-text">
         <strong><Phrase text={g.title} /></strong>
         <em><Phrase text={g.subtitle} /></em>
