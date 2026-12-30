@@ -8,6 +8,7 @@ const list = {
   sumomo: [`${repos}/sumomo/packages/web/public/og.jpg`],
   nigi: [`${repos}/nigi/packages/web/public/ogp.jpg`],
   battlechat2: [`${repos}/battlechat2/packages/web/public/og.jpg`],
+  bikerun: [`${repos}/bikerun/packages/web/public/og.jpg`],
   hachinyanden: [`${repos}/hachinyanden/public/og.jpg`],
   // 共有画像がないものは、遊んでいる画面 (左, 上, 幅)
   nasbi: [`${shots}/cap/nasbi.png`, 0.1, 0.03, 0.8],
@@ -15,7 +16,6 @@ const list = {
   tower2: [`${shots}/play/tower2_1.png`, 0.29, 0.21, 0.55],
   tsumi: [`${shots}/play/tsumi_0.png`, 0.27, 0.19, 0.46],
   tuberun: [`${shots}/play/tuberun_4.png`, 0.14, 0.14, 0.72],
-  bikerun: [`${shots}/play/bikerun_0.png`, 0.12, 0.13, 0.76],
   kirin: [`${shots}/play/kirin_9.png`, 0.24, 0.2, 0.52],
   yomipoyo: [`${shots}/cap/yomipoyo.png`, 0.16, 0.02, 0.68],
 };

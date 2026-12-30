@@ -92,12 +92,12 @@ export const GAMES: Game[] = [
   },
   {
     id: "bikerun",
-    title: "BIKE RUN",
-    subtitle: "3D自転車ランナー",
+    title: "いま出ました",
+    subtitle: "昭和のそば屋の出前",
     description:
-      "タップでジャンプするだけのハイパーカジュアル3Dランナー！光る帯の上で踏み切ってPERFECT、ダブルジャンプとバックフリップでスコアを稼げ。",
+      "昭和33年の大晦日、そば屋「ぺろり庵」の出前持ちに！せいろを肩に積み上げ、片手運転で五軒へ。塔が傾いたら、傾いたほうへ寄せてこらえろ。",
     url: "https://susipero.com/bikerun/",
-    tone: "#81a68e",
+    tone: "#9b8b73",
   },
   {
     id: "ebic",
