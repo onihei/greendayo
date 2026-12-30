@@ -49,13 +49,13 @@ export const GAMES: Game[] = [
     tone: "#a39576",
   },
   {
-    id: "tuberun",
+    id: "tuberun2",
     title: "TUBE RUN",
-    subtitle: "ネオン3Dランナー",
+    subtitle: "万華鏡3Dランナー",
     description:
-      "光るチューブをくるくる回って障害物を回避！コンボとニアミスでスコアを稼ぐ爽快ランナー。",
+      "ガラスのビー玉になって、万華鏡の中をころがろう！筒をまわして玉を集め、水晶はギリギリでかわす。割れたら、走りの跡が一輪の花になる。",
     url: "https://susipero.com/tuberun/",
-    tone: "#4a4d6d",
+    tone: "#363b51",
   },
   {
     id: "tower2",
