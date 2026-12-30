@@ -8,7 +8,7 @@ const list = {
   sumomo: [`${repos}/sumomo/packages/web/public/og.jpg`],
   nigi: [`${repos}/nigi/packages/web/public/ogp.jpg`],
   battlechat2: [`${repos}/battlechat2/packages/web/public/og.jpg`],
-  bikerun: [`${repos}/bikerun/packages/web/public/og.jpg`],
+  perorian: [`${repos}/bikerun/packages/web/public/og.jpg`],
   hachinyanden: [`${repos}/hachinyanden/public/og.jpg`],
   // 共有画像がないものは、遊んでいる画面 (左, 上, 幅)
   nasbi: [`${shots}/cap/nasbi.png`, 0.1, 0.03, 0.8],

@@ -1,4 +1,5 @@
 export type Game = {
+  /** 絵のファイル名 (public/games/<id>.webp) と「あそんだ」の印にも使う。絵は 7 日キャッシュされるので、作り直したゲームは id ごと変える */
   id: string;
   title: string;
   subtitle: string;
@@ -91,11 +92,11 @@ export const GAMES: Game[] = [
     tone: "#534f46",
   },
   {
-    id: "bikerun",
-    title: "いま出ました",
+    id: "perorian",
+    title: "ぺろり庵",
     subtitle: "昭和のそば屋の出前",
     description:
-      "昭和33年の大晦日、そば屋「ぺろり庵」の出前持ちに！せいろを肩に積み上げ、片手運転で五軒へ。塔が傾いたら、傾いたほうへ寄せてこらえろ。",
+      "昭和33年の大晦日、そば屋の出前持ちになって「いま出ました！」せいろを肩に積み上げ、片手運転で五軒へ。塔が傾いたら、傾いたほうへ寄せてこらえろ。",
     url: "https://susipero.com/bikerun/",
     tone: "#9b8b73",
   },
