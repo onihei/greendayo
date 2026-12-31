@@ -76,13 +76,13 @@ export const GAMES: Game[] = [
     tone: "#b97c61",
   },
   {
-    id: "tsumi",
-    title: "タワーバトル",
-    subtitle: "物理スタック対戦",
+    id: "tsumi2",
+    title: "ツミビト",
+    subtitle: "人を積む物理ゲーム",
     description:
-      "コマを左右に動かして回して落とす物理パズル！高く積むほど高得点。遊んでる裏で相手とマッチング、見つかれば乱入タワーバトルへ。",
+      "巨大な石の手で、人も動物も家具もつまんで積み上げろ！崩れる前に「固める」と、その姿のまま全員が像になる。高く積めば金の像。遊んでいると、対戦相手が乱入してくることも。",
     url: "https://susipero.com/tsumi/",
-    tone: "#1e2c3a",
+    tone: "#9aa7b4",
   },
   {
     id: "battlechat2",

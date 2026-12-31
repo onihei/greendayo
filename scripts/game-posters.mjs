@@ -9,13 +9,13 @@ const list = {
   nigi: [`${repos}/nigi/packages/web/public/ogp.jpg`],
   battlechat2: [`${repos}/battlechat2/packages/web/public/og.jpg`],
   tuberun2: [`${repos}/tuberun/packages/web/public/og.jpg`],
+  tsumi2: [`${repos}/tsumi/packages/web/public/og.jpg`],
   perorian2: [`${repos}/perorian/packages/web/public/og.jpg`],
   hachinyanden: [`${repos}/hachinyanden/public/og.jpg`],
   // 共有画像がないものは、遊んでいる画面 (左, 上, 幅)
   nasbi: [`${shots}/cap/nasbi.png`, 0.1, 0.03, 0.8],
   ebic: [`${shots}/play/ebic_0.png`, 0, 0.165, 1],
   tower2: [`${shots}/play/tower2_1.png`, 0.29, 0.21, 0.55],
-  tsumi: [`${shots}/play/tsumi_0.png`, 0.27, 0.19, 0.46],
   kirin: [`${shots}/play/kirin_9.png`, 0.24, 0.2, 0.52],
   yomipoyo: [`${shots}/cap/yomipoyo.png`, 0.16, 0.02, 0.68],
 };
