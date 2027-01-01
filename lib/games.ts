@@ -40,13 +40,13 @@ export const GAMES: Game[] = [
     tone: "#a09387",
   },
   {
-    id: "kirin",
-    title: "キリン",
-    subtitle: "コンピュータ将棋",
+    id: "kirin2",
+    title: "キリン将棋",
+    subtitle: "からくりキリンと本将棋",
     description:
-      "3Dの駒を動かしてCPUと本将棋。手強さを選んで、待ったもありで気軽に一局。",
+      "木彫りのからくりキリンが、駒をくわえて指してくる！首が長いほど強くて、ぜんぶで10段。囲いや手筋を決めれば図鑑に残り、勝てばとどめの駒がキリンの首に嵌まる。",
     url: "https://susipero.com/kirin/",
-    tone: "#a39576",
+    tone: "#8a613f",
   },
   {
     id: "tuberun2",
