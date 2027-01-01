@@ -63,7 +63,7 @@ export const GAMES: Game[] = [
     subtitle: "和風タワーディフェンス",
     description:
       "夜の山里に湧く百鬼の群れを、侍や陰陽師を並べて迎え撃て！社の結界を守り抜く物量タワーディフェンス。",
-    url: "https://susipero.com/tower2/",
+    url: "https://susipero.com/defence/",
     tone: "#1e2926",
   },
   {
