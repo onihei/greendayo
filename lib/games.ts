@@ -58,13 +58,13 @@ export const GAMES: Game[] = [
     tone: "#363b51",
   },
   {
-    id: "tower2",
+    id: "defence",
     title: "百鬼ノ砦",
-    subtitle: "和風タワーディフェンス",
+    subtitle: "陰陽師と妖怪のタワーディフェンス",
     description:
-      "夜の山里に湧く百鬼の群れを、侍や陰陽師を並べて迎え撃て！社の結界を守り抜く物量タワーディフェンス。",
+      "陰陽師になって、都へ向かう百鬼夜行を十の夜にわたって食い止めろ！侍が道で斬り結び、後ろから弓と大筒。鬼が膝をついたら、縮む輪に合わせて「討取」。",
     url: "https://susipero.com/defence/",
-    tone: "#1e2926",
+    tone: "#3b342e",
   },
   {
     id: "nigi",

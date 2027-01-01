@@ -11,12 +11,12 @@ const list = {
   tuberun2: [`${repos}/tuberun/packages/web/public/og.jpg`],
   tsumi2: [`${repos}/tsumi/packages/web/public/og.jpg`],
   kirin2: [`${repos}/kirin/packages/web/public/ogp.jpg`],
+  defence: [`${repos}/defence/packages/web/public/og.jpg`],
   perorian2: [`${repos}/perorian/packages/web/public/og.jpg`],
   hachinyanden: [`${repos}/hachinyanden/public/og.jpg`],
   // 共有画像がないものは、遊んでいる画面 (左, 上, 幅)
   nasbi: [`${shots}/cap/nasbi.png`, 0.1, 0.03, 0.8],
   ebic: [`${shots}/play/ebic_0.png`, 0, 0.165, 1],
-  tower2: [`${shots}/play/tower2_1.png`, 0.29, 0.21, 0.55],
   yomipoyo: [`${shots}/cap/yomipoyo.png`, 0.16, 0.02, 0.68],
 };
 for (const [id, [src, x, y, w]] of Object.entries(list)) {
